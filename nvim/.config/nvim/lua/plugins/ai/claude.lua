@@ -30,6 +30,7 @@ return {
 			auto_close = true,
 			auto_insert = true,
 		},
+		terminal_cmd = "headroom wrap claude",
 		diff_opts = {
 			layout = "unified",
 		},

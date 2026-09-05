@@ -4,7 +4,7 @@ local wo = vim.wo
 -- nerd fonts
 vim.g.have_nerd_font = true
 vim.g.completion_mode = "blink" -- set default completion mode
-vim.g.use_blink_cmp_main = false
+vim.g.use_blink_cmp_main = true
 
 -- Basic settings
 opt.exrc = true -- enables project local configurations

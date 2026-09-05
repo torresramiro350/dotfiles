@@ -16,7 +16,6 @@ end
 
 return {
 	"saghen/blink.cmp",
-
 	dependencies = {
 		"saghen/blink.lib",
 		"echasnovski/mini.snippets",

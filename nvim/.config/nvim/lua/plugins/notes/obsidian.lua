@@ -30,7 +30,7 @@ return {
 			time_format = "HH:mm",
 		},
 		picker = {
-			name = "snacks.pick",
+			name = "snacks.picker",
 		},
 	},
 }
