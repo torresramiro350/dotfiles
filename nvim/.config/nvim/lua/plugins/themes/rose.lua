@@ -28,6 +28,8 @@ return {
 				"^@lsp%.type%.function",
 				"^@lsp%.type%.method",
 				"^@function%.builtin",
+				"^@variable%.builtin",
+				"^@constant%.builtin",
 				"^@lsp%.typemod%.method",
 			}
 
