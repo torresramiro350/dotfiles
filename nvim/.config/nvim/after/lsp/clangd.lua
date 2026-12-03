@@ -10,7 +10,9 @@ return {
 		"--completion-style=detailed",
 		"--function-arg-placeholders",
 		"--fallback-style=llvm",
-		"--compile-commands-dir=build",
+		"--pch-storage=memory",
+		-- let clangd ask pixi/conda and system compilers for their builtin include paths
+		"--query-driver=**/.pixi/envs/*/bin/*,/usr/bin/*",
 	},
 	capabilities = {
 		textDocument = { completion = { editsNearCursor = true } },
@@ -20,7 +22,7 @@ return {
 		usePlaceholders = true,
 		completeUnimported = true,
 		clangdFileStatus = true,
-		fallbackFlags = { "-std=c++17" },
+		fallbackFlags = { "-std=c++23" },
 	},
 	root_markers = {
 		".clangd",
