@@ -45,7 +45,7 @@ return {
 				["markdown.mdx"] = { "rumdl", "markdown-toc" },
 				fish = { "fish_indent" },
 				makefile = { "bake" },
-				cmake = { "cmake_format", "gersemi" },
+				cmake = { "gersemi" },
 				python = { "ruff_fix", "ruff_format", "ruff_organize_imports" },
 				-- sh = { "shellharden", "shfmt" },
 				sh = { "shellharden" },

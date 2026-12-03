@@ -34,12 +34,14 @@ autocmd("TextYankPost", {
 
 --  disable inlay hints in insert mode
 autocmd("InsertEnter", {
+	group = augroup("inlay_hints_insert"),
 	callback = function()
 		vim.lsp.inlay_hint.enable(false)
 	end,
 })
 
 autocmd("InsertLeave", {
+	group = "inlay_hints_insert",
 	callback = function()
 		vim.lsp.inlay_hint.enable(true)
 	end,
@@ -205,98 +207,61 @@ autocmd("LspAttach", {
 		if client == nil then
 			return
 		end
-		-- NOTE: Disable hover in favor of pyright/basedpyright
+		-- NOTE: Disable hover in favor of ty
 		if client.name == "ruff" or client.name == "shuck" then
 			client.server_capabilities.hoverProvider = false
 		end
 
-		if client then
-			-- Built-in completion
-			if completion == "native" and client:supports_method("textDocument/completion") then
-				vim.lsp.completion.enable(true, client.id, args.buf, { autotrigger = true })
-			end
+		-- Built-in completion
+		if completion == "native" and client:supports_method("textDocument/completion") then
+			vim.lsp.completion.enable(true, client.id, args.buf, { autotrigger = true })
+		end
 
-			-- Inlay hints
-			if client:supports_method("textDocument/inlayHint") then
-				vim.lsp.inlay_hint.enable(true, { bufnr = args.buf })
-			end
-
-			-- diagnostic
-			local function diagnostic_goto(direction, severity)
-				return function()
-					vim.diagnostic.jump({
-						severity = vim.diagnostic.severity[severity],
-						count = direction and 1 or -1,
-						float = true,
-					})
-				end
-			end
-			-- code actions
-			Snacks.keymap.set(
-				"n",
-				"<leader>cc",
-				vim.lsp.codelens.run,
-				{ desc = "Run Codelens", lsp = { method = "textDocument/codeLens" } }
-			)
-			Snacks.keymap.set("n", "<leader>cC", function()
-				return vim.lsp.codelens.enable(true)
-			end, { desc = "Run Codelens", lsp = { method = "textDocument/codeLens" } })
-			Snacks.keymap.set(
-				"n",
-				"K",
-				vim.lsp.buf.hover,
-				{ desc = "Documentation", lsp = { method = "textDocument/hover" } }
-			)
-			Snacks.keymap.set(
-				"n",
-				"gK",
-				vim.lsp.buf.signature_help,
-				{ desc = "Signature Documentation", lsp = { method = "textDocument/signatureHelp" } }
-			)
-			Snacks.keymap.set("n", "<leader>cr", vim.lsp.buf.rename, { desc = "Code Rename" })
-			Snacks.keymap.set("n", "<leader>rs", "<cmd>lsp restart<cr>", { desc = "Restart server" })
-			Snacks.keymap.set({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, {
-				lsp = { method = "textDocument/codeAction" },
-				desc = "Code Action",
-			})
-			Snacks.keymap.set("n", "<leader>co", function()
-				vim.lsp.buf.code_action({
-					apply = true,
-					context = {
-						only = { "source.organizeImports" },
-						diagnostics = {},
-					},
-				})
-			end, { desc = "Organize imports" })
-			Snacks.keymap.set(
-				{ "n", "x" },
-				"<leader>uF",
-				"<cmd>FormatToggle<cr>",
-				{ desc = "Toggle formatting globally" }
-			)
-			Snacks.keymap.set(
-				{ "n", "x" },
-				"<leader>uf",
-				"<cmd>FormatToggle!<cr>",
-				{ desc = "Toggle formatting for current buffer" }
-			)
-			Snacks.keymap.set("n", "[d", diagnostic_goto(false), { desc = "Go to previous diagnostic message" })
-			Snacks.keymap.set("n", "]d", diagnostic_goto(true), { desc = "Go to next diagnostic message" })
-			Snacks.keymap.set("n", "[e", diagnostic_goto(false, "ERROR"), { desc = "Go to previous error" })
-			Snacks.keymap.set("n", "]e", diagnostic_goto(true, "ERROR"), { desc = "Go to next error" })
-			Snacks.keymap.set("n", "[w", diagnostic_goto(false, "WARN"), { desc = "Go to previous warning" })
-			Snacks.keymap.set("n", "]w", diagnostic_goto(true, "WARN"), { desc = "Go to next warning" })
-			Snacks.keymap.set("n", "]Q", vim.cmd.clast, { desc = "End of quickfix list" })
-			Snacks.keymap.set("n", "[Q", vim.cmd.cfirst, { desc = "Beginning of quickfix list" })
-			Snacks.keymap.set("n", "[l", vim.cmd.lnext, { desc = "Next loclist" })
-			Snacks.keymap.set("n", "]l", vim.cmd.lprev, { desc = "Previous loclist" })
-			Snacks.keymap.set("n", "]L", vim.cmd.llast, { desc = "End of loclist" })
-			Snacks.keymap.set("n", "[L", vim.cmd.lfirst, { desc = "Beginning of loclist" })
-			Snacks.keymap.set("n", "<leader>cd", vim.diagnostic.open_float, { desc = "Line diagnostics" })
-			Snacks.keymap.set("n", "<leader>xl", vim.diagnostic.setloclist, { desc = "Open location list" })
-			Snacks.keymap.set("n", "<leader>xq", vim.diagnostic.setqflist, { desc = "Open quickfix list" })
-			Snacks.keymap.set("n", "<leader>Q", "<cmd>cclose<cr>", { desc = "Close quickfix list" })
-			Snacks.keymap.set("n", "<leader>L", "<cmd>lclose<cr>", { desc = "Close location list" })
+		-- Inlay hints
+		if client:supports_method("textDocument/inlayHint") then
+			vim.lsp.inlay_hint.enable(true, { bufnr = args.buf })
 		end
 	end,
 })
+
+-- Keymaps: set once; Snacks applies the `lsp` ones to buffers whose client supports the method
+local function diagnostic_goto(direction, severity)
+	return function()
+		vim.diagnostic.jump({
+			severity = vim.diagnostic.severity[severity],
+			count = direction and 1 or -1,
+			float = true,
+		})
+	end
+end
+-- stylua: ignore start
+Snacks.keymap.set("n", "<leader>cc", vim.lsp.codelens.run, { desc = "Run Codelens", lsp = { method = "textDocument/codeLens" } })
+Snacks.keymap.set("n", "<leader>cC", function() return vim.lsp.codelens.enable(true) end, { desc = "Enable Codelens", lsp = { method = "textDocument/codeLens" } })
+Snacks.keymap.set("n", "K", vim.lsp.buf.hover, { desc = "Documentation", lsp = { method = "textDocument/hover" } })
+Snacks.keymap.set("n", "gK", vim.lsp.buf.signature_help, { desc = "Signature Documentation", lsp = { method = "textDocument/signatureHelp" } })
+Snacks.keymap.set("n", "<leader>cr", vim.lsp.buf.rename, { desc = "Code Rename", lsp = { method = "textDocument/rename" } })
+Snacks.keymap.set("n", "<leader>rs", "<cmd>lsp restart<cr>", { desc = "Restart server", lsp = {} })
+Snacks.keymap.set({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, { desc = "Code Action", lsp = { method = "textDocument/codeAction" } })
+Snacks.keymap.set("n", "<leader>co", function()
+	vim.lsp.buf.code_action({ apply = true, context = { only = { "source.organizeImports" }, diagnostics = {} } })
+end, { desc = "Organize imports", lsp = { method = "textDocument/codeAction" } })
+Snacks.keymap.set({ "n", "x" }, "<leader>uF", "<cmd>FormatToggle<cr>", { desc = "Toggle formatting globally" })
+Snacks.keymap.set({ "n", "x" }, "<leader>uf", "<cmd>FormatToggle!<cr>", { desc = "Toggle formatting for current buffer" })
+Snacks.keymap.set("n", "[d", diagnostic_goto(false), { desc = "Go to previous diagnostic message" })
+Snacks.keymap.set("n", "]d", diagnostic_goto(true), { desc = "Go to next diagnostic message" })
+Snacks.keymap.set("n", "[e", diagnostic_goto(false, "ERROR"), { desc = "Go to previous error" })
+Snacks.keymap.set("n", "]e", diagnostic_goto(true, "ERROR"), { desc = "Go to next error" })
+Snacks.keymap.set("n", "[w", diagnostic_goto(false, "WARN"), { desc = "Go to previous warning" })
+Snacks.keymap.set("n", "]w", diagnostic_goto(true, "WARN"), { desc = "Go to next warning" })
+Snacks.keymap.set("n", "]Q", vim.cmd.clast, { desc = "End of quickfix list" })
+Snacks.keymap.set("n", "[Q", vim.cmd.cfirst, { desc = "Beginning of quickfix list" })
+Snacks.keymap.set("n", "[l", vim.cmd.lnext, { desc = "Next loclist" })
+Snacks.keymap.set("n", "]l", vim.cmd.lprev, { desc = "Previous loclist" })
+Snacks.keymap.set("n", "]L", vim.cmd.llast, { desc = "End of loclist" })
+Snacks.keymap.set("n", "[L", vim.cmd.lfirst, { desc = "Beginning of loclist" })
+Snacks.keymap.set("n", "<leader>cd", vim.diagnostic.open_float, { desc = "Line diagnostics" })
+Snacks.keymap.set("n", "<leader>xl", vim.diagnostic.setloclist, { desc = "Open location list" })
+Snacks.keymap.set("n", "<leader>xq", vim.diagnostic.setqflist, { desc = "Open quickfix list" })
+Snacks.keymap.set("n", "<leader>Q", "<cmd>cclose<cr>", { desc = "Close quickfix list" })
+Snacks.keymap.set("n", "<leader>L", "<cmd>lclose<cr>", { desc = "Close location list" })
+-- stylua: ignore end

@@ -175,7 +175,4 @@ return {
 			["<S-Tab>"] = { "snippet_backward", "fallback" },
 		},
 	},
-	config = function(_, opts)
-		require("blink-cmp").setup(opts)
-	end,
 }

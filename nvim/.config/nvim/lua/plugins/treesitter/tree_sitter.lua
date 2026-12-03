@@ -1,16 +1,31 @@
+local function has_parser(ft)
+	local lang = vim.treesitter.language.get_lang(ft) or ft
+	return (pcall(vim.treesitter.language.add, lang))
+end
+
+local function is_diff_change_key(key)
+	return vim.wo.diff and (key == "]c" or key == "[c" or key == "]C" or key == "[C")
+end
+
+local function describe_move(method, queries)
+	local list = type(queries) == "table" and queries or { queries }
+	local parts = {}
+	for _, q in ipairs(list) do
+		local name = q:gsub("^@", ""):gsub("%..*$", "")
+		parts[#parts + 1] = name:sub(1, 1):upper() .. name:sub(2)
+	end
+	local dir = method:find("_next", 1, true) and "Next" or "Prev"
+	local pos = method:find("_end", 1, true) and "End" or "Start"
+	return ("%s %s %s"):format(dir, table.concat(parts, " or "), pos)
+end
+
 return {
 	{
 		"nvim-treesitter/nvim-treesitter",
 		branch = "main",
 		version = false,
-		enabled = true,
 		lazy = false,
 		build = ":TSUpdate",
-		event = { "VeryLazy" },
-		cmd = { "TSUpdateSync", "TSUpdate", "TSLog", "TSInstall" },
-		dependencies = {
-			"nvim-treesitter/nvim-treesitter-textobjects",
-		},
 		opts_extended = { "ensure_installed" },
 		opts = {
 			highlight = { enable = true },
@@ -69,14 +84,17 @@ return {
 			vim.api.nvim_create_autocmd("FileType", {
 				group = vim.api.nvim_create_augroup("treesitter", { clear = true }),
 				callback = function()
+					if not has_parser(vim.bo.filetype) then
+						return
+					end
 					if vim.tbl_get(opts, "highlight", "enable") then
 						pcall(vim.treesitter.start)
 					end
 					if vim.tbl_get(opts, "indent", "enable") then
-						vim.wo.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+						vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
 					end
 					if vim.tbl_get(opts, "folds", "enable") then
-						vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+						vim.wo.foldexpr = "v:lua.vim.treesitter.foldexpr()"
 					end
 				end,
 			})
@@ -85,8 +103,10 @@ return {
 	{
 		"nvim-treesitter/nvim-treesitter-context",
 		event = "VeryLazy",
-		opts = function()
+		opts = { mode = "cursor", max_lines = 3, multiline_threshold = 3 },
+		config = function(_, opts)
 			local tsc = require("treesitter-context")
+			tsc.setup(opts)
 			Snacks.toggle({
 				name = "Treesitter context",
 				get = tsc.enabled,
@@ -98,7 +118,6 @@ return {
 					end
 				end,
 			}):map("<leader>ut")
-			return { mode = "cursor", max_lines = 3, multiline_threshold = 3 }
 		end,
 	},
 	{
@@ -110,13 +129,13 @@ return {
 				enable = true,
 				set_jumps = true,
 				keys = {
-        -- stylua: ignore start
-				goto_next_start = { ["]f"] = "@function.outer", ["]c"] = "@class.outer", ["]a"] = "@parameter.inner" },
-				goto_next_end = { ["]F"] = "@function.outer", ["]C"] = "@class.outer", ["]A"] = "@parameter.inner" },
-				goto_previous_start = { ["[f"] = "@function.outer", ["[c"] = "@class.outer", ["[a"] = "@parameter.inner" },
-				goto_previous_end = { ["[F"] = "@function.outer", ["[C"] = "@class.outer", ["[A"] = "@parameter.inner" },
+					-- stylua: ignore start
+					goto_next_start = { ["]f"] = "@function.outer", ["]c"] = "@class.outer", ["]a"] = "@parameter.inner" },
+					goto_next_end = { ["]F"] = "@function.outer", ["]C"] = "@class.outer", ["]A"] = "@parameter.inner" },
+					goto_previous_start = { ["[f"] = "@function.outer", ["[c"] = "@class.outer", ["[a"] = "@parameter.inner" },
+					goto_previous_end = { ["[F"] = "@function.outer", ["[C"] = "@class.outer", ["[A"] = "@parameter.inner" },
+					-- stylua: ignore end
 				},
-				-- stylua: ignore end
 			},
 		},
 		config = function(_, opts)
@@ -142,29 +161,16 @@ return {
 					return
 				end
 
-				local moves = vim.tbl_get(opts, "move", "keys") or {}
-
-				for method, keymaps in pairs(moves) do
+				for method, keymaps in pairs(vim.tbl_get(opts, "move", "keys") or {}) do
 					for key, query in pairs(keymaps) do
-						local queries = type(query) == "table" and query or { query }
-						local parts = {}
-						for _, q in ipairs(queries) do
-							local part = q:gsub("@", ""):gsub("%..*", "")
-							part = part:sub(1, 1):upper() .. part:sub(2)
-							table.insert(parts, part)
-						end
-						local desc = table.concat(parts, " or ")
-						desc = (key:sub(1, 1) == "[" and "Prev " or "Next ") .. desc
-						desc = desc .. (key:sub(2, 2) == key:sub(2, 2):upper() and " End" or " Start")
-
 						vim.keymap.set({ "n", "x", "o" }, key, function()
-							if vim.wo.diff and key:find("[cC]") then
+							if is_diff_change_key(key) then
 								return vim.cmd("normal! " .. key)
 							end
 							require("nvim-treesitter-textobjects.move")[method](query, "textobjects")
 						end, {
 							buffer = buf,
-							desc = desc,
+							desc = describe_move(method, query),
 							silent = true,
 						})
 					end
@@ -177,7 +183,11 @@ return {
 					attach(ev.buf)
 				end,
 			})
-			vim.tbl_map(attach, vim.api.nvim_list_bufs())
+			for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+				if vim.api.nvim_buf_is_valid(buf) then
+					attach(buf)
+				end
+			end
 		end,
 	},
 }

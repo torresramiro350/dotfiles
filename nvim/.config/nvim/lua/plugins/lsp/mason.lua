@@ -4,7 +4,6 @@ return {
 		event = "VeryLazy",
 		opts = {
 			ensure_installed = {
-				"stylua",
 				"lua_ls",
 				"clangd",
 				"bashls",
@@ -25,8 +24,13 @@ return {
 					"ensure_installed",
 				},
 				opts = {
+					-- append: tools from an active pixi env win over mason fallbacks
+					PATH = "append",
 					ensure_installed = {
 						"codelldb",
+						"stylua",
+						"ruff",
+						"ty",
 						-- "cpplint",
 						"cmakelint",
 						-- "gersemi",

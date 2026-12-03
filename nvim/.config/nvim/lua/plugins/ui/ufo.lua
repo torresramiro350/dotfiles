@@ -3,7 +3,7 @@ return {
 	dependencies = { "kevinhwang91/promise-async" },
 	event = { "BufRead", "BufNewFile" },
 	-- enabled = true,
-	enabled = false,
+	enabled = true,
 	keys = function()
 		local ufo = require("ufo")
 		local peek_under_cursor = function()

@@ -1,6 +1,6 @@
 return {
 	"danymat/neogen",
-	enabled = false,
+	enabled = true,
 	dependencies = { "nvim-treesitter/nvim-treesitter" },
 	event = { "BufNewFile ", "BufReadPre" },
 	cmd = "Neogen",
@@ -37,6 +37,17 @@ return {
 			cpp = {
 				template = {
 					annotation_convention = "doxygen",
+					doxygen = {
+						{ nil, "/// @brief $1", { no_results = true, type = { "func", "class" } } },
+						{ nil, "/// @brief $1", { no_results = true, type = { "type" } } },
+						{ nil, "/// @file", { no_results = true, type = { "file" } } },
+						{ nil, "/// @brief $1", { no_results = true, type = { "file" } } },
+
+						{ nil, "/// @brief $1", { type = { "func", "class", "type" } } },
+						{ "tparam", "/// @tparam %s $1" },
+						{ "parameters", "/// @param %s $1" },
+						{ "return_statement", "/// @return $1" },
+					},
 				},
 			},
 			rust = {

@@ -5,11 +5,8 @@ return {
 		events = { "BufWritePost", "BufReadPost", "InsertLeave" },
 		linters_by_ft = {
 			markdown = { "markdownlint-cli2" },
-			python = { "ruff" },
 			bash = { "shellcheck" },
-			-- cmake = { "cmakelint" },
-			-- cpp = { "cpplint" },
-			rst = { "rstcheck", "rstlint" },
+			rst = { "rstcheck", "sphinx-lint" },
 		},
 		linters = {},
 	},

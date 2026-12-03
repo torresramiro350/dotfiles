@@ -1,5 +1,6 @@
 return {
 	"jeangiraldoo/codedocs.nvim",
+	enabled = false,
 	event = { "BufReadPost", "BufNewFile" },
 	keys = {
 		{

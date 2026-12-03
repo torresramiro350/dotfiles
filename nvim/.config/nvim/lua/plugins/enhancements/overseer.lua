@@ -2,8 +2,8 @@ return {
 	"stevearc/overseer.nvim",
 	event = { "BufReadPost", "BufNewFile" },
 	keys = {
-		{ "<leader>or", "<cmd>OverseerRun<cr>", desc = "Run task" },
-		{ "<leader>ot", "<cmd>OverseerToggle<cr>", desc = "Toggle task list" },
+		{ "<leader>oo", "<cmd>OverseerRun<cr>", desc = "Run task" },
+		{ "<leader>ow", "<cmd>OverseerToggle<cr>", desc = "Toggle task list" },
 		{ "<leader>oc", "<cmd>OverseerClose<cr>", desc = "Toggle task list" },
 		{ "<leader>oa", "<cmd>OverseerTaskAction<cr>", desc = "Task action" },
 		{

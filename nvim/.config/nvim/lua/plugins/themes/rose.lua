@@ -1,7 +1,7 @@
 return {
 	"rose-pine/neovim",
 	name = "rose-pine",
-	enabled = true,
+	enabled = false,
 	opts = {
 		variant = "auto",
 		dark_variant = "main",
