@@ -10,9 +10,7 @@ return {
 			showSyntaxErrors = true,
 			lint = { enable = true, preview = true },
 			format = { preview = true },
-			configurationPreference = "editorFirst",
-			organizeImport = true,
-			lineLength = 88,
+			configurationPreference = "filesystemFirst",
 			logLevel = "error",
 			codeAction = {
 				fixViolation = { enable = true },

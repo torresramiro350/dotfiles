@@ -4,8 +4,8 @@ return {
 	cmd = { "lua-language-server" },
 	settings = {
 		Lua = {
-			diagnositcs = {
-				global = { "vim", "require" },
+			diagnostics = {
+				globals = { "vim", "require" },
 			},
 			runtime = { version = "LuaJIT" },
 			workspace = {
